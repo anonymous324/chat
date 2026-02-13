@@ -15,6 +15,11 @@ const ChatLayout = () => {
   const [statusMap, setStatusMap] = useState({});
   const [typing, setTyping] = useState(false);
   const socketRef = useRef(null);
+  const selectedUserIdRef = useRef(null);
+
+  useEffect(() => {
+    selectedUserIdRef.current = selectedUserId;
+  }, [selectedUserId]);
 
   useEffect(() => {
     const loadUsers = async () => {
@@ -35,26 +40,31 @@ const ChatLayout = () => {
     socketRef.current = socket;
 
     socket.on('private_message', (msg) => {
-      if (msg.senderId === selectedUserId || msg.receiverId === selectedUserId) {
+      const activeUserId = selectedUserIdRef.current;
+      if (msg.senderId === activeUserId || msg.receiverId === activeUserId) {
         setMessages((prev) => [...prev, msg]);
       }
     });
 
-    socket.on('user_status', ({ userId, online }) => {
-      setStatusMap((prev) => ({ ...prev, [userId]: online }));
+    socket.on('user_status', ({ userId: changedUserId, online }) => {
+      setStatusMap((prev) => ({ ...prev, [changedUserId]: online }));
     });
 
     socket.on('typing', ({ fromUserId, isTyping }) => {
-      if (fromUserId === selectedUserId) {
+      if (fromUserId === selectedUserIdRef.current) {
         setTyping(isTyping);
       }
     });
 
-    return () => socket.disconnect();
-  }, [token, selectedUserId]);
+    return () => {
+      socket.removeAllListeners();
+      socket.disconnect();
+    };
+  }, [token]);
 
   useEffect(() => {
     if (!selectedUserId) return;
+    setTyping(false);
     const loadHistory = async () => {
       const response = await api.get(`/chat/history/${selectedUserId}`);
       setMessages(response.data);

@@ -65,6 +65,23 @@ npm run dev
 
 Open `http://localhost:5173`.
 
+## How to use this
+1. Start MySQL and run the schema from `backend/sql/schema.sql`.
+2. Start backend (`cd backend && npm run dev`).
+3. Start frontend (`cd frontend && npm run dev`).
+4. In browser, open `http://localhost:5173`.
+5. Register **at least one staff** account first.
+6. Register a **client** account and select exactly one staff member from the dropdown.
+7. Login as staff in one browser window and login as the assigned client in another window.
+8. Open the chat and send messages both directions.
+
+Expected behavior:
+- Client sidebar shows only assigned staff user.
+- Staff sidebar lists only assigned clients.
+- Online/offline indicator updates in realtime.
+- Messages appear instantly and stay after refresh (loaded from database).
+- Users who are not assigned to each other cannot access history or send messages.
+
 ## API Endpoints
 - `POST /auth/register`
 - `POST /auth/login`
@@ -86,4 +103,3 @@ Additional helper endpoint for registration UI:
 - Messages are inserted into DB **before** being emitted
 - Clients can only message assigned staff and vice versa
 - No group chat, no broadcast chat channel
-
